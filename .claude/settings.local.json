@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv venv:*)",
+      "Bash(uv pip install:*)",
+      "Bash(/Users/alex/ws/quiz-claude/cheatsheet.png.md << 'EOF'\n# Cheat Sheet Image Placeholder\n\nPlace your cheat sheet image as `cheatsheet.png` in this directory.\n\nThe cheat sheet will be displayed in a modal dialog when clicking the button in the sidebar during the quiz.\n\nRecommended image formats:\n- PNG \\(transparent background supported\\)\n- JPG\n- SVG\n\nThe image will be displayed at full width in the dialog.\nEOF)"
+    ]
+  }
+}

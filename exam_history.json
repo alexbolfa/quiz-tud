@@ -1,0 +1,78 @@
+{
+  "questions.toml": [
+    {
+      "date": "2026-02-15T14:11:49.793172",
+      "score": 0,
+      "total": 22,
+      "time_taken": 6,
+      "percentage": 0.0
+    },
+    {
+      "date": "2026-02-15T14:17:57.296579",
+      "score": 0,
+      "total": 22,
+      "time_taken": 13,
+      "percentage": 0.0
+    },
+    {
+      "date": "2026-02-15T14:18:28.305098",
+      "score": 1,
+      "total": 22,
+      "time_taken": 13,
+      "percentage": 4.5
+    }
+  ],
+  "example_with_image.toml": [
+    {
+      "date": "2026-02-15T14:20:12.251585",
+      "score": 0,
+      "total": 4,
+      "time_taken": 3,
+      "percentage": 0.0
+    }
+  ],
+  "sample_test.toml": [
+    {
+      "date": "2026-02-15T15:27:56.131191",
+      "score": 0,
+      "total": 22,
+      "time_taken": 47,
+      "percentage": 0.0
+    },
+    {
+      "date": "2026-02-15T15:40:25.375987",
+      "score": 0,
+      "total": 22,
+      "time_taken": 7,
+      "percentage": 0.0
+    },
+    {
+      "date": "2026-02-15T15:40:42.996908",
+      "score": 1,
+      "total": 22,
+      "time_taken": 6,
+      "percentage": 4.5
+    },
+    {
+      "date": "2026-02-15T15:41:02.779200",
+      "score": 1,
+      "total": 22,
+      "time_taken": 5,
+      "percentage": 4.5
+    },
+    {
+      "date": "2026-02-15T15:45:31.827802",
+      "score": 0,
+      "total": 22,
+      "time_taken": 3,
+      "percentage": 0.0
+    },
+    {
+      "date": "2026-02-15T15:46:49.442644",
+      "score": 0,
+      "total": 22,
+      "time_taken": 6,
+      "percentage": 0.0
+    }
+  ]
+}
