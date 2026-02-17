@@ -4,88 +4,99 @@ import json
 from pathlib import Path
 from datetime import datetime
 
-ui.add_head_html("""
+ui.add_head_html(
+    """
 <script>
 MathJax = {
   tex: {
-    inlineMath: [['\\\\(', '\\\\)']],
-    displayMath: [['\\\\[', '\\\\]']]
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']]
   }
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-""", shared=True)
+""",
+    shared=True,
+)
 
 
-def load_questions(toml_file: str = "sample_test.toml"):
+def load_exam(toml_file: str = "math_1.toml"):
     file_path = Path("static/questions") / toml_file
     data = rtoml.load(file_path)
     answer_map = {"a": 0, "b": 1, "c": 2, "d": 3}
-    return [
-        {
+    exam_name = Path(toml_file).stem
+    time_minutes = data.get("time_minutes", 90)
+    questions = []
+    for q in data["questions"]:
+        image_path = Path(f"static/images/{exam_name}_{q['id']}.png")
+        questions.append({
             "id": q["id"],
             "question": q["question"],
             "options": q["options"],
             "answer": answer_map.get(q["answer"].lower(), 0),
-            "image": q.get("image"),
-        }
-        for q in data["questions"]
-    ]
+            "image": str(image_path) if image_path.exists() else None,
+        })
+    return questions, time_minutes
+
+
+HISTORY_FILE = Path("data/exam_history.json")
 
 
 def load_history():
-    history_file = Path("exam_history.json")
-    return json.load(open(history_file)) if history_file.exists() else {}
+    if not HISTORY_FILE.exists():
+        return {}
+    with open(HISTORY_FILE) as f:
+        return json.load(f)
 
 
 def save_result(filename: str, score: int, total: int, time_taken: int):
     history = load_history()
-    if filename not in history:
-        history[filename] = []
-
-    history[filename].append({
+    history.setdefault(filename, []).append({
         "date": datetime.now().isoformat(),
         "score": score,
         "total": total,
         "time_taken": time_taken,
-        "percentage": round((score / total) * 100, 1)
+        "percentage": round((score / total) * 100, 1),
     })
-
-    json.dump(history, open("exam_history.json", "w"), indent=2)
+    with open(HISTORY_FILE, "w") as f:
+        json.dump(history, f, indent=2)
 
 
 class QuizApp:
-    def __init__(self, questions):
+    def __init__(self, questions, time_minutes):
         self.questions = questions
+        self.time_minutes = time_minutes
         self.page = "start"
         self.question_index = 0
         self.answers = {}
-        self.timer_remaining = 90 * 60 
+        self.timer_remaining = time_minutes * 60
         self.show_timer = True
-        self.selected_file = "sample_test.toml"
+        self.selected_file = "math_1.toml"
         self.available_files = sorted(Path("static/questions").glob("*.toml"))
         self.history = load_history()
         self.quiz_start_time = None
         self.timer_obj = None
+        self.timer_label = None
 
     def navigate(self, page: str, question_index: int = None):
         self.page = page
         if question_index is not None:
             self.question_index = question_index
         self.content.refresh()
-        self.sidebar.refresh()
+        self.navbar.refresh()
+        self.timer_display.refresh()
 
     def load_selected_file(self, filename: str):
         self.selected_file = filename
-        self.questions = load_questions(filename)
+        self.questions, self.time_minutes = load_exam(filename)
         self.history = load_history()
         self.navigate("start")
 
     def start_quiz(self):
         self.question_index = 0
         self.answers = {}
-        self.timer_remaining = 90 * 60
-        self.questions = load_questions(self.selected_file)
+        self.questions, self.time_minutes = load_exam(self.selected_file)
+        self.timer_remaining = self.time_minutes * 60
         self.quiz_start_time = datetime.now()
         self.timer_obj.activate()
         self.navigate("quiz")
@@ -96,9 +107,9 @@ class QuizApp:
         self.timer_remaining -= 1
         if self.timer_remaining <= 0:
             self.submit()
-        elif self.show_timer:
+        elif self.show_timer and self.timer_label:
             mins, secs = divmod(self.timer_remaining, 60)
-            ui.run_javascript(f"document.getElementById('quiz-timer')?.textContent = '{mins:02d}:{secs:02d}'")
+            self.timer_label.text = f"{mins:02d}:{secs:02d}"
 
     def submit(self):
         self.timer_obj.deactivate()
@@ -113,33 +124,30 @@ class QuizApp:
         self.navigate("start")
 
 
-app = QuizApp(load_questions())
+app = QuizApp(*load_exam())
 
 
 @ui.refreshable
-def sidebar():
+def navbar():
     if app.page in ["quiz", "submit"]:
-        ui.label("Questions").classes("text-lg font-bold mb-4")
-        for i, q in enumerate(app.questions):
-            is_current = i == app.question_index
-            is_answered = i in app.answers
-            color = "primary" if is_current else ("green" if is_answered else "grey")
+        with ui.row().classes("w-full items-center gap-3 flex-wrap pl-8"):
+            for i, q in enumerate(app.questions):
+                is_current = i == app.question_index
+                is_answered = i in app.answers
+                color = (
+                    "primary" if is_current else ("green" if is_answered else "grey")
+                )
+                ui.button(
+                    f"{q['id']}",
+                    on_click=lambda idx=i: app.navigate("quiz", idx),
+                    color=color,
+                ).props(f"{'flat' if not is_current else ''} no-caps dense").classes(
+                    "min-w-[36px]"
+                )
+            ui.space()
             ui.button(
-                f"Q{q['id']}",
-                on_click=lambda idx=i: app.navigate("quiz", idx),
-                color=color
-            ).props(f"{'flat' if not is_current else ''} no-caps").classes("w-full mb-1")
-
-        ui.separator().classes("my-4")
-        ui.button("Submit", on_click=lambda: app.navigate("submit"), color="green").props("no-caps").classes("w-full")
-
-    elif app.page == "start":
-        ui.label("Quiz App").classes("text-lg font-bold mb-4")
-        ui.label(f"{len(app.questions)} Questions").classes("text-gray-600")
-        if app.selected_file:
-            ui.label(app.selected_file).classes("text-xs text-gray-500 mt-1")
-    elif app.page == "score":
-        ui.label("Results").classes("text-lg font-bold mb-4")
+                "Submit", on_click=lambda: app.navigate("submit"), color="green"
+            ).props("no-caps")
 
 
 def render_question_card(q):
@@ -155,6 +163,27 @@ def render_question_card(q):
                     on_click=lambda idx=i: (app.answers.update({app.question_index: idx}), app.content.refresh())
                 ).props(f"{'color=primary' if is_selected else 'flat'} no-caps align=left").classes("w-full mb-2 text-left justify-start"):
                     ui.html(f'<span style="color: black; font-size: 1.1rem;"><strong>{"ABCD"[i]}.</strong> {opt}</span>')
+
+
+@ui.refreshable
+def timer_display():
+    if app.page == "quiz":
+        with ui.row().classes("w-full items-center justify-between"):
+            ui.label(
+                f"Question {app.question_index + 1} of {len(app.questions)}"
+            ).classes("text-lg font-semibold")
+            with ui.row().classes("items-center gap-2"):
+                if app.show_timer:
+                    mins, secs = divmod(app.timer_remaining, 60)
+                    app.timer_label = ui.label(f"{mins:02d}:{secs:02d}").classes("text-2xl font-bold")
+                ui.button(
+                    icon="visibility_off" if app.show_timer else "visibility",
+                    on_click=lambda: (
+                        setattr(app, "show_timer", not app.show_timer),
+                        app.timer_display.refresh(),
+                        ui.run_javascript("if (window.MathJax) { MathJax.typeset() }"),
+                    ),
+                ).props("flat round dense").classes("text-gray-500")
 
 
 @ui.refreshable
@@ -178,21 +207,13 @@ def content():
                     on_change=lambda e: app.load_selected_file(e.value)
                 ).props("outlined").classes("w-full mb-4")
 
-            ui.label(f"{len(app.questions)} questions · 1 hour").classes("text-gray-500")
+            ui.label(
+                f"{len(app.questions)} questions · {app.time_minutes} min"
+            ).classes("text-gray-500")
             ui.button("Start Quiz", on_click=app.start_quiz).props("color=primary size=lg no-caps").classes("mt-6")
 
     elif app.page == "quiz":
         q = app.questions[app.question_index]
-        with ui.row().classes("w-full items-center justify-between"):
-            ui.label(f"Question {app.question_index + 1} of {len(app.questions)}").classes("text-lg font-semibold")
-            with ui.row().classes("items-center gap-2"):
-                if app.show_timer:
-                    mins, secs = divmod(app.timer_remaining, 60)
-                    ui.html(f'<div id="quiz-timer" class="text-2xl font-bold">{mins:02d}:{secs:02d}</div>')
-                ui.button(
-                    icon="visibility_off" if app.show_timer else "visibility",
-                    on_click=lambda: (setattr(app, "show_timer", not app.show_timer), app.content.refresh())
-                ).props("flat round dense").classes("text-gray-500")
 
         with ui.column().classes("w-full max-w-2xl mx-auto mt-4"):
             render_question_card(q)
@@ -254,13 +275,14 @@ def content():
 
 @ui.page("/")
 def index():
-    app.sidebar = sidebar
+    app.navbar = navbar
     app.content = content
+    app.timer_display = timer_display
     app.timer_obj = ui.timer(1.0, app.tick, active=False)
 
-    with ui.left_drawer(value=True, fixed=True).props("width=150 bordered").classes("p-4"):
-        sidebar()
-    with ui.column().classes("w-full p-6"):
+    with ui.column().classes("w-full p-4"):
+        navbar()
+        timer_display()
         content()
 
 
