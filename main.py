@@ -108,8 +108,11 @@ class QuizApp:
         if self.timer_remaining <= 0:
             self.submit()
         elif self.show_timer and self.timer_label:
-            mins, secs = divmod(self.timer_remaining, 60)
-            self.timer_label.text = f"{mins:02d}:{secs:02d}"
+            try:
+                mins, secs = divmod(self.timer_remaining, 60)
+                self.timer_label.text = f"{mins:02d}:{secs:02d}"
+            except Exception:
+                pass
 
     def submit(self):
         self.timer_obj.deactivate()
@@ -191,7 +194,7 @@ def content():
     if app.page == "start":
         with ui.card().classes("w-full max-w-lg mx-auto mt-12 p-8"):
             ui.label("CSE CST").classes("text-3xl font-bold")
-            ui.label("Test your mathematical skills").classes("text-lg text-gray-600 mt-2")
+            ui.label("Test your skills").classes("text-lg text-gray-600 mt-2")
             ui.separator().classes("my-4")
 
             if app.available_files:
