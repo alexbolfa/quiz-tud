@@ -44,6 +44,9 @@ HISTORY_FILE = Path("data/exam_history.json")
 
 def load_history():
     if not HISTORY_FILE.exists():
+        HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(HISTORY_FILE, "w") as f:
+            json.dump({}, f)
         return {}
     with open(HISTORY_FILE) as f:
         return json.load(f)
