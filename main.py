@@ -26,6 +26,8 @@ def load_exam(toml_file: str = "math_1.toml"):
     answer_map = {"a": 0, "b": 1, "c": 2, "d": 3}
     exam_name = Path(toml_file).stem
     time_minutes = data.get("time_minutes", 90)
+    cover_path = Path(f"static/images/{exam_name}.png")
+    cover = str(cover_path) if cover_path.exists() else None
     questions = []
     for q in data["questions"]:
         image_path = Path(f"static/images/{exam_name}_{q['id']}.png")
@@ -36,7 +38,7 @@ def load_exam(toml_file: str = "math_1.toml"):
             "answer": answer_map.get(q["answer"].lower(), 0),
             "image": str(image_path) if image_path.exists() else None,
         })
-    return questions, time_minutes
+    return questions, time_minutes, cover
 
 
 HISTORY_FILE = Path("data/exam_history.json")
@@ -66,9 +68,10 @@ def save_result(filename: str, score: int, total: int, time_taken: int):
 
 
 class QuizApp:
-    def __init__(self, questions, time_minutes):
+    def __init__(self, questions, time_minutes, cover):
         self.questions = questions
         self.time_minutes = time_minutes
+        self.cover = cover
         self.page = "start"
         self.question_index = 0
         self.answers = {}
@@ -80,6 +83,7 @@ class QuizApp:
         self.quiz_start_time = None
         self.timer_obj = None
         self.timer_label = None
+        self.file_mtime = None
 
     def navigate(self, page: str, question_index: int = None):
         self.page = page
@@ -91,14 +95,46 @@ class QuizApp:
 
     def load_selected_file(self, filename: str):
         self.selected_file = filename
-        self.questions, self.time_minutes = load_exam(filename)
+        self.questions, self.time_minutes, self.cover = load_exam(filename)
+        self.file_mtime = None
         self.history = load_history()
         self.navigate("start")
+
+    def reload_if_changed(self):
+        toml_path = Path("static/questions") / self.selected_file
+        try:
+            mtime = toml_path.stat().st_mtime
+        except OSError:
+            return
+        if self.file_mtime is None:
+            self.file_mtime = mtime
+            return
+        if mtime == self.file_mtime:
+            return
+        self.file_mtime = mtime
+        try:
+            self.questions, self.time_minutes, self.cover = load_exam(
+                self.selected_file
+            )
+        except Exception:
+            return
+        if self.page in ["quiz", "submit"]:
+            self.answers = {}
+            self.question_index = 0
+            self.timer_remaining = self.time_minutes * 60
+            ui.notify(
+                "Questions reloaded — answers cleared", type="warning", timeout=4000
+            )
+        else:
+            ui.notify("Questions reloaded", type="info", timeout=3000)
+        self.content.refresh()
+        self.navbar.refresh()
+        self.timer_display.refresh()
 
     def start_quiz(self):
         self.question_index = 0
         self.answers = {}
-        self.questions, self.time_minutes = load_exam(self.selected_file)
+        self.questions, self.time_minutes, self.cover = load_exam(self.selected_file)
         self.timer_remaining = self.time_minutes * 60
         self.quiz_start_time = datetime.now()
         self.timer_obj.activate()
@@ -157,18 +193,36 @@ def navbar():
 
 
 def render_question_card(q):
-    with ui.card().classes("w-full max-w-2xl mx-auto mt-4 p-6"):
-        ui.html(f'<div class="text-xl mb-4">{q["question"]}</div>')
-        if q["image"]:
-            ui.image(q["image"]).classes("max-w-md mb-4")
-
+    @ui.refreshable
+    def render_options():
         with ui.column().classes("w-full"):
             for i, opt in enumerate(q["options"]):
                 is_selected = app.answers.get(app.question_index) == i
-                with ui.button(
-                    on_click=lambda idx=i: (app.answers.update({app.question_index: idx}), app.content.refresh())
-                ).props(f"{'color=primary' if is_selected else 'flat'} no-caps align=left").classes("w-full mb-2 text-left justify-start"):
+                with (
+                    ui.button(
+                        on_click=lambda idx=i: (
+                            app.answers.update({app.question_index: idx}),
+                            render_options.refresh(),
+                            app.navbar.refresh(),
+                            ui.run_javascript(
+                                "if (window.MathJax) { MathJax.typeset() }"
+                            ),
+                        )
+                    )
+                    .props(
+                        f"{'color=primary' if is_selected else 'flat'} no-caps align=left"
+                    )
+                    .classes("w-full mb-2 text-left justify-start")
+                ):
                     ui.html(f'<span style="color: black; font-size: 1.1rem;"><strong>{"ABCD"[i]}.</strong> {opt}</span>')
+
+    with ui.card().classes("w-full max-w-2xl mx-auto mt-4 p-6"):
+        ui.html(
+            f'<div class="text-xl mb-4">{q["question"].replace(chr(10), "<br>")}</div>'
+        )
+        if q["image"]:
+            ui.image(q["image"]).classes("max-w-md mb-4 mx-auto")
+        render_options()
 
 
 @ui.refreshable
@@ -197,11 +251,10 @@ def content():
     if app.page == "start":
         with ui.card().classes("w-full max-w-lg mx-auto mt-12 p-8"):
             ui.label("CSE CST").classes("text-3xl font-bold")
-            ui.label("Test your skills").classes("text-lg text-gray-600 mt-2")
             ui.separator().classes("my-4")
 
             if app.available_files:
-                ui.label("Select Question File:").classes("text-sm font-semibold mb-2")
+                ui.label("Select Test File:").classes("text-sm font-semibold mb-2")
                 file_options = {
                     f.name: f"✓ {f.name} (Best: {max(app.history[f.name], key=lambda x: x['percentage'])['percentage']}%)"
                     if f.name in app.history and app.history[f.name] else f.name
@@ -213,6 +266,8 @@ def content():
                     on_change=lambda e: app.load_selected_file(e.value)
                 ).props("outlined").classes("w-full mb-4")
 
+            if app.cover:
+                ui.image(app.cover).classes("max-w-xs mx-auto my-4")
             ui.label(
                 f"{len(app.questions)} questions · {app.time_minutes} min"
             ).classes("text-gray-500")
@@ -264,9 +319,11 @@ def content():
                 is_correct = user_ans == q["answer"]
                 color = "green" if is_correct else "red"
                 with ui.card().classes(f"w-full p-4 border-l-4 border-{color}-500 bg-{color}-50"):
-                    ui.html(f'<div class="font-semibold">Q{q["id"]}: {q["question"]}</div>')
+                    ui.html(
+                        f'<div class="font-semibold">Q{q["id"]}: {q["question"].replace(chr(10), "<br>")}</div>'
+                    )
                     if q["image"]:
-                        ui.image(q["image"]).classes("max-w-sm mb-2")
+                        ui.image(q["image"]).classes("max-w-sm mb-2 mx-auto")
                     if user_ans is not None:
                         ui.html(f'<div class="text-{color}-700">Your answer: {q["options"][user_ans]}</div>')
                     else:
@@ -285,6 +342,7 @@ def index():
     app.content = content
     app.timer_display = timer_display
     app.timer_obj = ui.timer(1.0, app.tick, active=False)
+    ui.timer(1.0, app.reload_if_changed)
 
     with ui.column().classes("w-full p-4"):
         navbar()

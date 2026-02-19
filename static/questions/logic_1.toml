@@ -1,0 +1,215 @@
+time_minutes = 45 
+
+[[questions]]
+id = 1
+question = "Rewrite the following logical statement into Disjunctive Normal Form (DNF):\n\n$(p \\wedge \\neg q) \\to (r \\wedge p)$"
+options = [
+    "$\\neg p \\vee q \\vee (r \\wedge p)$",
+    "$(p \\wedge \\neg q) \\vee (r \\wedge p)$",
+    "$\\neg p \\wedge q \\wedge (r \\vee p)$",
+    "$(\\neg p \\vee q) \\wedge (r \\wedge p)$"
+]
+answer = "a"
+
+[[questions]]
+id = 2
+question = "Translate the following English phrase to predicate logic:\n\n'All boardgames are fun, except Monopoly.'\n\nDefinitions:\n- $Boardgame(x)$: $x$ is a boardgame\n- $Fun(x)$: $x$ is fun\n- $m$: represents Monopoly"
+options = [
+    "$\\forall x (Boardgame(x) \\to Fun(x)) \\wedge \\neg Fun(m)$",
+    "$\\forall x ((x \\neq m \\wedge Boardgame(x)) \\to Fun(x)) \\wedge \\neg Fun(m)$",
+    "$\\forall x (Boardgame(x) \\wedge Fun(x)) \\to (x = m)$",
+    "$\\exists x (Boardgame(x) \\wedge \\neg Fun(x)) \\wedge Fun(m)$"
+]
+answer = "b"
+
+[[questions]]
+id = 3
+question = "Compute $g(5)$ given the recursive function:\n\n$g(x) = \\begin{cases} x & \\text{if } x \\le 1 \\\\ 2g(x+1) & \\text{if } 2 \\nmid x \\\\ g(x/2) + 4 & \\text{else} \\end{cases}$"
+options = [
+    "36",
+    "40",
+    "44",
+    "48"
+]
+answer = "c"
+
+[[questions]]
+id = 4
+question = "Datz is the owner of a shop called the “Spring and Cogg” and he has called in Gumshoe to report a robbery. \n\n Lying to a police officer is also considered a violation of the law"
+options = [
+    "Alice (A)",
+    "Beau (B) and Cody (C)",
+    "Alice (A) and Cody (C)",
+    "Datz the dog (D) for lying to a police officer"
+]
+answer = "d"
+
+[[questions]]
+id = 5
+question = "Translate the following logic claim into natural language:\n\n$\\forall x(Pig(x) \\to Angry(x)) \\to Sad(l)$\n\n(where $l$ is Lisa)."
+options = [
+    "All pigs are angry and Lisa is sad.",
+    "If all pigs are angry, then Lisa is sad.",
+    "If Lisa is sad, then some pigs are angry.",
+    "Some pigs are angry, so Lisa is sad."
+]
+answer = "b"
+
+[[questions]]
+id = 6
+question = "What is the converse of the sentence:\n\n'If Stefan likes board games, then he likes Spirit Island'?"
+options = [
+    "If Stefan does not like board games, then he does not like Spirit Island.",
+    "If Stefan likes Spirit Island, then he likes board games.",
+    "If Stefan does not like Spirit Island, then he does not like board games.",
+    "Stefan likes board games and Spirit Island."
+]
+answer = "b"
+
+[[questions]]
+id = 7
+question = "Consider the 'Coati World' image. Is the following claim True or False?\n\n$\\forall x(Coati(x) \\wedge \\exists y(Handbag(y) \\wedge LeftOf(x, y))) \\to \\exists x(Coati(x) \\wedge RightOf(x, b))$"
+options = [
+    "True",
+    "False"
+]
+answer = "a"
+
+[[questions]]
+id = 8
+question = "List all elements of the set:\n\n$S = \\{1, 2\\} \\times (\\{2, 3\\} - \\{1\\})$"
+options = [
+    "$\\{(1, 2), (2, 3)\\}$",
+    "$\\{(1, 2), (1, 3), (2, 1), (2, 2)\\}$",
+    "$\\{(1, 2), (1, 3), (2, 2), (2, 3)\\}$",
+    "$\\{1, 2, 3\\}$"
+]
+answer = "c"
+
+[[questions]]
+id = 9
+question = "Consider the 'Coati World' provided. Is the following claim True or False?\n\n$\\forall x(Owl(x) \\wedge \\exists y(AboveOf(x, y))) \\to \\exists x(Coati(x) \\wedge RightOf(x, b))$"
+options = [
+    "True",
+    "False",
+]
+answer = "a"
+
+[[questions]]
+id = 10
+question = "Rewrite the following logical formula into Disjunctive Normal Form (DNF):\n\n$\\neg(p \\to (q \\wedge \\neg r))$"
+options = [
+    "$(\\neg p \\wedge q) \\vee (p \\wedge \\neg r)$",
+    "$(p \\wedge \\neg q) \\vee (p \\wedge r)$",
+    "$(p \\vee \\neg q) \\wedge (p \\vee r)$",
+    "$\\neg p \\vee (q \\wedge \\neg r)$"
+]
+answer = "b"
+
+[[questions]]
+id = 11
+question = "Determine if the following mathematical formula is true or false for all integers $n \\ge 2$:\n\n$$\\sum_{i=1}^{n} i(i+2) = \\frac{n(n+1)(2n+7)}{6}$$"
+options = [
+    "True",
+    "False",
+]
+answer = "a"
+
+[[questions]]
+id = 12
+question = "Evaluate which of the following five propositions are TRUE based on the provided logic criteria:\n\n1. $\\exists x(Square(x) \\wedge Triangle(b))$\n2. $\\forall x\\forall y(AboveOf(x, y) \\to LeftOf(x, a))$\n3. $\\forall x(\\neg Square(x) \\to \\exists y(AboveOf(x, y) \\vee RightOf(x, y)))$\n4. $\\forall x(Circle(x) \\to RightOf(x, g))$\n5. $\\forall x(Square(x) \\leftrightarrow \\exists y(Square(y) \\wedge LeftOf(x, y)))$"
+options = [
+    "All five propositions are true.",
+    "Propositions 1, 2, 3, and 4 are true; Proposition 5 is false.",
+    "Only Propositions 1 and 5 are true.",
+    "Propositions 2, 3, 4, and 5 are true; Proposition 1 is false."
+]
+answer = "b"
+
+[[questions]]
+id = 13
+question = "Consider the following recursive function:\n\n$$f(x) = \\begin{cases} x & \\text{if } x \\le 4 \\\\ 2x + 1 - f(x/2) & \\text{if } x > 4 \\wedge 2 \\mid x \\\\ 2f(x + 1) & \\text{else} \\end{cases}$$\n\nCompute $f(7)$ and $f(10)$."
+options = [
+    "$f(7) = 24, f(10) = 5$",
+    "$f(7) = 26, f(10) = 1$",
+    "$f(7) = 34, f(10) = 13$",
+    "$f(7) = 26, f(10) = 7$"
+]
+answer = "b"
+
+[[questions]]
+id = 14
+question = "Rewrite the following statement into its simplest equivalent form (which serves as both CNF and DNF):\n\n$$\\neg(p \\to q) \\vee \\neg(p \\wedge \\neg r)$$"
+options = [
+    "$\\neg q \\vee \\neg p \\vee r$",
+    "$(p \\wedge \\neg q) \\vee (\\neg p \\vee r)$",
+    "$p \\vee \\neg q \\vee r$",
+    "$\\neg p \\wedge q \\wedge \\neg r$"
+]
+answer = "a"
+
+[[questions]]
+id = 15
+question = "Negate the following statement and simplify so that negations only appear directly in front of predicates: $$\\forall x(P(x) \\to \\exists y(\\neg Q(x, y) \\wedge R(b)))$$ "
+options = [
+    "$\\exists x(P(x) \\wedge \\forall y(Q(x, y) \\wedge \\neg R(b)))$",
+    "$\\forall x(\\neg P(x) \\vee \\exists y(\\neg Q(x, y) \\wedge R(b)))$",
+    "$\\exists x(P(x) \\wedge \\forall y(Q(x, y) \\vee \\neg R(b)))$",
+    "$\\exists x(\\neg P(x) \\vee \\forall y(Q(x, y) \\vee \\neg R(b)))$"
+]
+answer = "c"
+
+
+[[questions]]
+id = 16
+question = "Each species takes it in turn to move one member. For the coatis a move is one place “up”, and optionally one place to the left or right after that. For the bees a move is optionally one place to the left or right first, followed by a (non-optional) move “down”. It is not possible for one creature to “pass through” another, that is they cannot share a square during or after a move \n\n Who moved last?"
+options = [
+    "Bees",
+    "Coatis"
+]
+answer = "b"
+
+
+[[questions]]
+id = 17
+question = "Which of the following statements is true?"
+options = [
+    "$\\mathbb{R} \\subseteq \\mathbb{Q}$",
+    "$\\mathbb{Q} \\subseteq (\\mathbb{N} \\Delta \\mathbb{Z})$",
+    "$(\\mathbb{Z} \\setminus \\mathbb{Q}) \\subseteq \\mathbb{N}$",
+    "$(\\mathbb{Q} \\setminus \\mathbb{Z}) \\subseteq \\mathbb{N}$"
+]
+answer = "b"
+
+[[questions]]
+id = 18
+question = "Which of the following statements regarding functions $f : A \\to B$ is true?"
+options = [
+    "If $f : A \\to B$ and $A = B$, then $f$ is injective.",
+    "If $|A| \\geq |B|$, then $f : A \\to B$ cannot be injective.",
+    "If $f : A \\to B$ is injective and surjective, then $A = B$.",
+    "If $f : A \\to B$ is surjective and $|A| \\geq |B|$, then $f$ is injective."
+]
+answer = "c"
+
+[[questions]]
+id = 19
+question = """Four thieves (Amy, Max, Paya, and Luke) each ate a different elemental crystal. 
+- The earth and water crystals force their owner to tell the truth.
+- The fire and air crystals force their owner to lie.
+
+The claims are:
+- Amy: \"Paya ate the water crystal.\"
+- Max: \"I don't remember anything.\"
+- Paya: \"I didn't eat the earth crystal.\"
+- Luke: \"If Max ate the air crystal, then Paya ate the earth crystal.\"
+
+Who ate which crystal?"""
+options = [
+    "Amy: Fire, Max: Air, Paya: Water, Luke: Earth",
+    "Amy: Water, Max: Earth, Paya: Fire, Luke: Air",
+    "Amy: Air, Max: Fire, Paya: Earth, Luke: Water",
+    "Amy: Earth, Max: Water, Paya: Air, Luke: Fire"
+]
+answer = "a"
+

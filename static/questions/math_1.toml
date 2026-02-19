@@ -79,17 +79,6 @@ answer = "a"
 
 [[questions]]
 id = 8
-question = "Identify the vertical asymptotes of the function $f(x) = \\tan(2x - \\frac{1}{2}\\pi)$."
-options = [
-    "$x = \\frac{1}{2}k\\pi$",
-    "$x = \\frac{1}{4}\\pi + k\\pi$",
-    "$x = \\frac{1}{2}\\pi + k\\pi$",
-    "$x = \\frac{3}{8}\\pi + \\frac{1}{2}k\\pi$"
-]
-answer = "a"
-
-[[questions]]
-id = 9
 question = "Which value of $x$ satisfies the equation $\\sqrt{2x+1} = 2x-5$?"
 options = [
     "$x = 4$ and $x = 1.5$",
@@ -100,7 +89,7 @@ options = [
 answer = "c"
 
 [[questions]]
-id = 10
+id = 9
 question = "Using partial fraction decomposition, $\\frac{2x}{(x-1)^2}$ can be written as:"
 options = [
     "$\\frac{2}{x-1} + \\frac{2}{(x-1)^2}$",
